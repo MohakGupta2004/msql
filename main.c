@@ -31,14 +31,22 @@ int main(int argc, char *argv[]){
     // After the magic sentence two hex codes are indicates the side of the 
     // db file. Like 0x10 0x00 which refers to the 4096 bytes. That's why
     // We are calculating with 2 buffers.
-    unsigned char buffer[2];
-    fread(buffer, sizeof(char), 2, db_file);
-    unsigned short page_size = (buffer[1] | (buffer[0]<<8));
+    unsigned char page_size_buffer[2];
+    fread(page_size_buffer, sizeof(char), 2, db_file);
+    unsigned short page_size = (page_size_buffer[1] | (page_size_buffer[0]<<8));
+    
 
-    printf("Database page size: %u", page_size);
+    // Finding the table size
+    fseek(db_file, 103, SEEK_SET);
+    unsigned char table_size_buffer[2];
+    fread(table_size_buffer, sizeof(char), 2, db_file);
+    unsigned short table_size = (table_size_buffer[1] | (table_size_buffer[0]<<8));
+
+    printf("Database page size: %u\n", page_size);
+    printf("Database table size: %u\n", table_size);
     fclose(db_file);
   } else {
-    fprintf(stderr, "Unknown command %s\n", command);
+    fprintf(stderr, "Unknown command %s\n", cmd);
     return 1;
   }
 
