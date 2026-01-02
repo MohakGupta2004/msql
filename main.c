@@ -45,6 +45,23 @@ int main(int argc, char *argv[]){
     printf("Database page size: %u\n", page_size);
     printf("Database table size: %u\n", table_size);
     fclose(db_file);
+  }  else if(strcmp(cmd, ".tables")==0) {
+    FILE *db_file = fopen(db_file_path, "rb");
+    char tables[100][100];
+    unsigned char table_info[6];
+    fseek(db_file, 0, SEEK_END);
+    long size = ftell(db_file);
+    fseek(db_file, 0, SEEK_SET);
+    for(long int i=0; i<size;i++) {
+      fseek(db_file, i, SEEK_SET);
+      fread(table_info, 1, 5, db_file);
+      table_info[5] = '\0';
+      if(strcmp(table_info, "table")==0){
+        
+        break;
+      }
+    }
+    printf("%s - gud", table_info);
   } else {
     fprintf(stderr, "Unknown command %s\n", cmd);
     return 1;
